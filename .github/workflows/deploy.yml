@@ -4,10 +4,10 @@
 # GitHub Pages must be configured with Source = "GitHub Actions"
 # (POST /repos/confium/registry/pages {"build_type": "workflow"}).
 #
-# Custom domain: once the DNS record `CNAME registry confium.github.io`
-# exists, set the Pages custom domain to `registry.confium.org`
-# (PUT /repos/confium/registry/pages {"cname": "registry.confium.org"})
-# and add a CNAME file containing `registry.confium.org` at the root.
+# Publishing URL: the organization Pages site uses the custom domain
+# www.confium.org, so GitHub Pages redirects confium.github.io to it and this
+# project site is served at www.confium.org/registry/. No custom domain or
+# CNAME file is needed on this repository.
 
 name: Deploy registry to GitHub Pages
 
