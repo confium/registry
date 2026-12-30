@@ -1,0 +1,78 @@
+# Deploys the Confium plugin registry to GitHub Pages.
+#
+# Repository layout: the site root is this repository's root.
+# GitHub Pages must be configured with Source = "GitHub Actions"
+# (POST /repos/confium/registry/pages {"build_type": "workflow"}).
+#
+# Custom domain: once the DNS record `CNAME registry confium.github.io`
+# exists, set the Pages custom domain to `registry.confium.org`
+# (PUT /repos/confium/registry/pages {"cname": "registry.confium.org"})
+# and add a CNAME file containing `registry.confium.org` at the root.
+
+name: Deploy registry to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "index.toml"
+      - "index.md"
+      - "_config.yml"
+      - "trust-roots.toml"
+      - "plugins/**"
+      - "publishers/**"
+      - "docs/**"
+      - "vectors/**"
+      - ".github/workflows/deploy.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Allow only one concurrent Pages deployment.
+concurrency:
+  group: registry-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build site
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.3"
+
+      - name: Build with Jekyll (safe, no drafts)
+        run: |
+          bundle init >/dev/null 2>&1 || true
+          bundle add jekyll --version "~> 4" --skip-install
+          bundle install
+          # --safe disables plugins; drafts are excluded by default in safe
+          # mode (--no-drafts was removed in Jekyll 4.4 and errors out).
+          bundle exec jekyll build \
+            --safe \
+            --destination "${RUNNER_TEMP}/_site"
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: "${{ runner.temp }}/_site"
+
+  deploy:
+    name: Deploy to GitHub Pages
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5
