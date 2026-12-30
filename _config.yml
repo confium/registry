@@ -4,7 +4,7 @@
 # config deliberately small: one default layout, markdown rendered to HTML,
 # no plugins (the `--safe` flag is enforced in CI), no drafts.
 #
-# The site root is this directory (sites/registry/). GitHub Pages serves
+# The site root is this directory. GitHub Pages serves
 # index.md as the landing page.
 
 title: Confium Plugin Registry
